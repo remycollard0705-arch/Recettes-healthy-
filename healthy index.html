@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes recettes healthy</title>
+<!-- Mode plein écran quand ajouté à l'écran d'accueil -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F6F4EE">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%233D7A47'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E%F0%9F%A5%97%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; }
+  .app { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:#F6F4EE; color:#2B2620; min-height:100vh; padding-bottom:76px; }
+  .hdr { position:sticky; top:0; z-index:10; background:#F6F4EE; padding:14px 16px 8px; }
+  .brand { font-size:22px; font-weight:800; letter-spacing:-0.3px; }
+  .brand em { font-style:normal; color:#3D7A47; }
+  .search { width:100%; margin-top:10px; padding:11px 14px; font-size:16px;
+    border:1.5px solid #E7E2D8; border-radius:12px; background:#FFFFFF; color:#2B2620; outline:none; }
+  .search:focus { border-color:#3D7A47; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:10px 0 6px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:0 0 auto; font-size:13px; font-weight:600; padding:7px 12px; border-radius:999px;
+    border:1.5px solid #E7E2D8; background:#FFFFFF; color:#7A7264; cursor:pointer; }
+  .chip.on { background:#E8F1E9; border-color:#3D7A47; color:#2C5934; }
+  .list { padding:4px 16px 16px; display:flex; flex-direction:column; gap:10px; }
+  .card { background:#FFFFFF; border:1px solid #E7E2D8; border-radius:16px; padding:14px;
+    display:flex; gap:12px; align-items:center; cursor:pointer; }
+  .cbar { width:4px; align-self:stretch; border-radius:4px; flex:0 0 4px; }
+  .cbody { flex:1; min-width:0; }
+  .cname { font-weight:700; font-size:15.5px; line-height:1.25; }
+  .cmeta { margin-top:5px; font-size:13px; color:#7A7264; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .badge { font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; }
+  .b-perso { background:#FBE7DA; color:#E07B2E; }
+  .b-veg { background:#E8F1E9; color:#2C5934; }
+  .fav { font-size:22px; background:none; border:none; cursor:pointer; padding:4px; line-height:1; }
+  .empty { text-align:center; color:#7A7264; padding:40px 20px; font-size:15px; }
+  .fab { position:fixed; right:16px; bottom:86px; z-index:11; width:56px; height:56px; border-radius:50%;
+    background:#3D7A47; color:#fff; font-size:30px; border:none; cursor:pointer;
+    box-shadow:0 4px 14px rgba(45,90,52,.35); }
+  .tabs { position:fixed; left:0; right:0; bottom:0; z-index:12; display:flex; background:#FFFFFF;
+    border-top:1px solid #E7E2D8; padding-bottom:env(safe-area-inset-bottom); }
+  .tab { flex:1; padding:9px 0 8px; text-align:center; background:none; border:none; cursor:pointer;
+    font-size:11.5px; font-weight:600; color:#7A7264; }
+  .tab.on { color:#2C5934; }
+  .tab .ico { display:block; font-size:20px; margin-bottom:2px; }
+  .sheet { position:fixed; inset:0; z-index:20; background:#F6F4EE; overflow-y:auto; }
+  .shdr { position:sticky; top:0; background:#F6F4EE; padding:12px 16px; display:flex; gap:10px; align-items:center; border-bottom:1px solid #E7E2D8; }
+  .back { font-size:15px; font-weight:700; color:#2C5934; background:none; border:none; cursor:pointer; padding:6px 4px; }
+  .scont { padding:16px 18px 60px; max-width:640px; margin:0 auto; }
+  .rtitle { font-size:26px; font-weight:800; line-height:1.15; letter-spacing:-0.4px; }
+  .rmeta { margin:12px 0; display:flex; gap:8px; flex-wrap:wrap; }
+  .pill { font-size:14px; font-weight:600; background:#FFFFFF; border:1px solid #E7E2D8; border-radius:999px; padding:6px 12px; }
+  .macros { display:flex; gap:8px; margin:6px 0 18px; }
+  .mac { flex:1; background:#FFFFFF; border:1px solid #E7E2D8; border-radius:12px; padding:10px; text-align:center; }
+  .mac b { display:block; font-size:17px; }
+  .mac span { font-size:12px; color:#7A7264; }
+  .portions { display:flex; align-items:center; gap:14px; background:#FFFFFF; border:1.5px solid #3D7A47;
+    border-radius:14px; padding:10px 14px; margin-bottom:18px; }
+  .pbtn { width:42px; height:42px; border-radius:10px; font-size:24px; font-weight:700; border:none;
+    background:#E8F1E9; color:#2C5934; cursor:pointer; }
+  .pval { flex:1; text-align:center; font-size:17px; font-weight:800; }
+  .sec { font-size:13px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:#E07B2E; margin:20px 0 10px; }
+  .ing { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px dashed #E7E2D8; font-size:17px; }
+  .ing .q { font-weight:700; color:#2C5934; white-space:nowrap; }
+  .step { display:flex; gap:12px; padding:13px 12px; margin-bottom:8px; background:#FFFFFF;
+    border:1px solid #E7E2D8; border-radius:14px; cursor:pointer; font-size:17.5px; line-height:1.5; }
+  .step.done { opacity:.45; text-decoration:line-through; }
+  .snum { flex:0 0 30px; height:30px; border-radius:50%; background:#E8F1E9; color:#2C5934;
+    font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; }
+  .step.done .snum { background:#3D7A47; color:#fff; }
+  .fld { margin-bottom:14px; }
+  .fld label { display:block; font-size:13px; font-weight:700; color:#7A7264; margin-bottom:5px; }
+  .fld input, .fld select, .fld textarea { width:100%; padding:11px 12px; font-size:16px; border:1.5px solid #E7E2D8;
+    border-radius:10px; background:#FFFFFF; color:#2B2620; outline:none; font-family:inherit; }
+  .fld textarea { min-height:120px; resize:vertical; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .irow { display:flex; gap:6px; margin-bottom:6px; }
+  .irow input:nth-child(1) { flex:3; } .irow input:nth-child(2) { flex:1.2; } .irow select { flex:1.4; }
+  .btn { width:100%; padding:14px; font-size:16px; font-weight:800; border:none; border-radius:12px;
+    background:#3D7A47; color:#fff; cursor:pointer; margin-top:6px; }
+  .btn2 { background:none; border:1.5px dashed #E7E2D8; color:#7A7264; padding:10px; border-radius:10px;
+    width:100%; font-size:14px; font-weight:600; cursor:pointer; }
+  .cklb { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; }
+  .err { color:#B4432E; font-size:13.5px; font-weight:600; margin:8px 0; }
+  .note { color:#7A7264; font-size:13px; margin-top:18px; }
+  .del { background:none; border:1.5px solid #E7C4B8; color:#B4432E; width:100%; padding:11px;
+    border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; margin-top:14px; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* ============== DONNÉES (identiques au fichier d'origine) ============== */
+const RECETTES = [
+/* ---------------- PLATS (12) ---------------- */
+{id:1,nom:"Bowl poulet citron-thym, quinoa & brocoli rôti",cat:"plat",base:2,temps:35,kcal:485,mac:[42,45,14],veg:false,sl:true,
+ings:[{n:"filet de poulet",q:300,u:"g"},{n:"quinoa cru",q:120,u:"g"},{n:"brocoli",q:300,u:"g"},{n:"citron (jus + zeste)",q:1,u:"",e:true},{n:"huile d'olive",q:1.5,u:"càs"},{n:"thym séché",q:1,u:"càc"},{n:"ail (gousses)",q:2,u:"",e:true},{n:"graines de courge",q:20,u:"g"},{n:"sel, poivre",q:null,u:""}],
+et:["Préchauffer le four à 200 °C. Couper le brocoli en fleurettes, mélanger avec un peu d'huile, sel, poivre. Enfourner 20 min sur une plaque.",
+"Couper le poulet en dés. Le mariner 10 min avec le jus de citron, le zeste, le thym, l'ail haché et un filet d'huile.",
+"Rincer le quinoa, le cuire 12 min dans 1,5 fois son volume d'eau salée frémissante. Couvrir et laisser gonfler 5 min hors du feu.",
+"Saisir le poulet égoutté 6 à 8 min à feu vif dans le reste d'huile, jusqu'à coloration et cuisson à cœur.",
+"Dresser : quinoa, brocoli rôti, poulet. Parsemer de graines de courge et arroser du jus de cuisson."]},
+
+{id:2,nom:"Saumon au four, purée de patate douce & épinards",cat:"plat",base:2,temps:35,kcal:520,mac:[34,38,24],veg:false,sl:true,
+ings:[{n:"pavés de saumon (130 g)",q:2,u:"",e:true},{n:"patate douce",q:450,u:"g"},{n:"épinards frais",q:250,u:"g"},{n:"huile d'olive",q:1,u:"càs"},{n:"citron",q:0.5,u:"",e:true},{n:"paprika fumé",q:1,u:"càc"},{n:"ail (gousse)",q:1,u:"",e:true},{n:"muscade",q:null,u:""},{n:"sel, poivre",q:null,u:""}],
+et:["Préchauffer le four à 190 °C. Éplucher la patate douce, la couper en cubes, la cuire 15 min à la vapeur ou à l'eau bouillante salée.",
+"Poser les pavés de saumon sur une plaque, saupoudrer de paprika, sel, poivre, arroser du jus de citron. Enfourner 12 à 14 min à 190 °C.",
+"Faire tomber les épinards 3 min à la poêle avec l'ail haché et la moitié de l'huile. Assaisonner d'une pointe de muscade.",
+"Écraser la patate douce avec le reste d'huile, sel et poivre, en purée.",
+"Servir le saumon sur la purée, avec les épinards."]},
+
+{id:3,nom:"Curry de pois chiches coco-épinards",cat:"plat",base:4,temps:30,kcal:390,mac:[13,42,18],veg:true,sl:true,
+ings:[{n:"pois chiches cuits égouttés",q:480,u:"g"},{n:"lait de coco allégé",q:400,u:"ml"},{n:"tomates concassées",q:400,u:"g"},{n:"épinards frais",q:200,u:"g"},{n:"oignon",q:1,u:"",e:true},{n:"ail (gousses)",q:2,u:"",e:true},{n:"gingembre frais râpé",q:1,u:"càs"},{n:"curry en poudre",q:2,u:"càs"},{n:"huile d'olive",q:1,u:"càs"},{n:"riz basmati complet cru",q:240,u:"g"},{n:"sel",q:null,u:""}],
+et:["Lancer la cuisson du riz : 25 min dans un grand volume d'eau bouillante salée, puis égoutter.",
+"Émincer l'oignon, le faire revenir 4 min à feu moyen dans l'huile. Ajouter ail haché, gingembre et curry, cuire 1 min en remuant.",
+"Ajouter les tomates concassées et le lait de coco. Porter à frémissement.",
+"Incorporer les pois chiches, laisser mijoter 12 min à feu doux, à découvert, pour épaissir.",
+"Ajouter les épinards, mélanger 2 min jusqu'à ce qu'ils tombent. Rectifier le sel. Servir avec le riz."]},
+
+{id:4,nom:"Wok de dinde, légumes croquants & riz complet",cat:"plat",base:2,temps:25,kcal:445,mac:[40,48,10],veg:false,sl:true,
+ings:[{n:"escalope de dinde",q:280,u:"g"},{n:"riz complet cru",q:120,u:"g"},{n:"carotte",q:1,u:"",e:true},{n:"poivron rouge",q:1,u:"",e:true},{n:"courgette",q:1,u:"",e:true},{n:"sauce soja réduite en sel",q:2,u:"càs"},{n:"miel",q:1,u:"càc"},{n:"gingembre frais râpé",q:1,u:"càc"},{n:"huile de sésame",q:1,u:"càs"},{n:"graines de sésame",q:1,u:"càs"}],
+et:["Cuire le riz complet 25 min à l'eau bouillante salée, égoutter. (Astuce : riz déjà cuit sous vide pour passer sous 20 min.)",
+"Tailler carotte, poivron et courgette en fins bâtonnets. Émincer la dinde en lamelles.",
+"Chauffer l'huile de sésame dans un wok à feu vif. Saisir la dinde 4 min, réserver.",
+"Sauter les légumes 5 min à feu vif : ils doivent rester croquants.",
+"Remettre la dinde, ajouter sauce soja, miel et gingembre. Mélanger 2 min. Servir sur le riz, parsemé de sésame."]},
+
+{id:5,nom:"Chili sin carne aux deux haricots",cat:"plat",base:4,temps:40,kcal:370,mac:[17,55,7],veg:true,sl:true,
+ings:[{n:"haricots rouges cuits",q:400,u:"g"},{n:"haricots blancs cuits",q:200,u:"g"},{n:"maïs en grains",q:140,u:"g"},{n:"tomates concassées",q:800,u:"g"},{n:"oignon",q:1,u:"",e:true},{n:"poivron rouge",q:1,u:"",e:true},{n:"ail (gousses)",q:2,u:"",e:true},{n:"concentré de tomate",q:1,u:"càs"},{n:"cumin moulu",q:2,u:"càc"},{n:"paprika fumé",q:2,u:"càc"},{n:"piment doux",q:0.5,u:"càc"},{n:"huile d'olive",q:1,u:"càs"},{n:"riz complet cru",q:200,u:"g"},{n:"sel",q:null,u:""}],
+et:["Cuire le riz 25 min à l'eau bouillante salée, égoutter.",
+"Émincer oignon et poivron, faire revenir 5 min dans l'huile à feu moyen. Ajouter l'ail haché, le cumin, le paprika et le piment, cuire 1 min.",
+"Ajouter le concentré, les tomates concassées et 100 ml d'eau. Mijoter 10 min.",
+"Incorporer les haricots égouttés et le maïs. Mijoter encore 15 min à feu doux en remuant de temps en temps. Saler.",
+"Servir sur le riz. Option : coriandre fraîche et quartier de citron vert."]},
+
+{id:6,nom:"Omelette roulée courgette-feta, salade croquante",cat:"plat",base:2,temps:20,kcal:365,mac:[26,9,25],veg:true,sl:false,
+ings:[{n:"œufs",q:5,u:"",e:true},{n:"courgette",q:1,u:"",e:true},{n:"feta",q:80,u:"g"},{n:"mesclun",q:100,u:"g"},{n:"feuilles de menthe",q:6,u:"",e:true},{n:"huile d'olive",q:1.5,u:"càs"},{n:"vinaigre balsamique",q:1,u:"càc"},{n:"sel, poivre",q:null,u:""}],
+et:["Râper la courgette, la saler légèrement et la presser dans un torchon pour retirer l'eau.",
+"Faire revenir la courgette 4 min à feu moyen avec un tiers de l'huile.",
+"Battre les œufs avec sel, poivre et menthe ciselée. Verser sur la courgette, cuire 3 à 4 min à feu doux-moyen, à couvert.",
+"Émietter la feta sur l'omelette encore baveuse, rouler délicatement, cuire 1 min de plus.",
+"Servir avec le mesclun assaisonné du reste d'huile et du vinaigre balsamique."]},
+
+{id:7,nom:"Dahl de lentilles corail au lait de coco",cat:"plat",base:4,temps:30,kcal:395,mac:[18,52,12],veg:true,sl:true,
+ings:[{n:"lentilles corail",q:300,u:"g"},{n:"lait de coco allégé",q:250,u:"ml"},{n:"tomates concassées",q:400,u:"g"},{n:"oignon",q:1,u:"",e:true},{n:"ail (gousses)",q:2,u:"",e:true},{n:"gingembre frais râpé",q:1,u:"càs"},{n:"curcuma",q:1,u:"càc"},{n:"cumin moulu",q:1,u:"càc"},{n:"garam masala",q:1,u:"càc"},{n:"huile d'olive",q:1,u:"càs"},{n:"eau",q:500,u:"ml"},{n:"citron vert",q:0.5,u:"",e:true},{n:"coriandre fraîche",q:null,u:""},{n:"sel",q:null,u:""}],
+et:["Rincer les lentilles corail à l'eau froide jusqu'à ce que l'eau soit claire.",
+"Faire revenir l'oignon émincé 4 min dans l'huile. Ajouter ail, gingembre, curcuma, cumin et garam masala, cuire 1 min.",
+"Ajouter lentilles, tomates, eau et une pincée de sel. Porter à ébullition puis mijoter 18 min à feu doux en remuant régulièrement.",
+"Incorporer le lait de coco, poursuivre 3 min. La texture doit être crémeuse ; allonger d'un peu d'eau si besoin.",
+"Servir avec un filet de citron vert et de la coriandre. Accompagner de riz ou naan complet (non compté dans les calories)."]},
+
+{id:8,nom:"Papillote de cabillaud fenouil-citron, boulgour",cat:"plat",base:2,temps:30,kcal:380,mac:[34,44,8],veg:false,sl:true,
+ings:[{n:"dos de cabillaud (140 g)",q:2,u:"",e:true},{n:"fenouil",q:1,u:"",e:true},{n:"tomates cerises",q:150,u:"g"},{n:"citron",q:1,u:"",e:true},{n:"boulgour cru",q:120,u:"g"},{n:"huile d'olive",q:1,u:"càs"},{n:"aneth ou estragon",q:null,u:""},{n:"sel, poivre",q:null,u:""}],
+et:["Préchauffer le four à 200 °C. Émincer finement le fenouil, couper les tomates cerises en deux et le citron en rondelles.",
+"Sur deux grandes feuilles de papier cuisson : lit de fenouil, poisson, tomates, rondelles de citron, filet d'huile, sel, poivre, herbes.",
+"Fermer hermétiquement les papillotes. Enfourner 18 min à 200 °C.",
+"Pendant ce temps, verser le boulgour dans 1,5 fois son volume d'eau bouillante salée, couvrir, feu doux 10 min, puis égrainer à la fourchette.",
+"Servir les papillotes ouvertes à table, avec le boulgour arrosé du jus de cuisson."]},
+
+{id:9,nom:"Tofu croustillant sésame-soja, nouilles soba",cat:"plat",base:2,temps:25,kcal:465,mac:[24,54,17],veg:true,sl:true,
+ings:[{n:"tofu ferme",q:250,u:"g"},{n:"nouilles soba",q:140,u:"g"},{n:"pak choï (ou brocoli)",q:200,u:"g"},{n:"fécule de maïs",q:1.5,u:"càs"},{n:"sauce soja réduite en sel",q:2.5,u:"càs"},{n:"huile de sésame",q:1,u:"càs"},{n:"miel ou sirop d'érable",q:1,u:"càc"},{n:"ail (gousse)",q:1,u:"",e:true},{n:"graines de sésame",q:1,u:"càs"},{n:"oignons nouveaux",q:2,u:"",e:true}],
+et:["Presser le tofu 10 min entre deux assiettes avec un poids. Le couper en cubes et l'enrober de fécule.",
+"Cuire les nouilles soba selon le paquet (4 à 5 min), rincer à l'eau froide, réserver.",
+"Dorer le tofu 6 à 8 min à feu vif dans l'huile de sésame, sur toutes les faces. Réserver.",
+"Sauter le pak choï émincé 3 min avec l'ail. Ajouter nouilles, tofu, sauce soja et miel ; mélanger 2 min à feu vif.",
+"Servir parsemé de sésame et d'oignon nouveau émincé."]},
+
+{id:10,nom:"Gratin léger courgettes-poulet au skyr",cat:"plat",base:4,temps:45,kcal:340,mac:[38,12,15],veg:false,sl:false,
+ings:[{n:"filet de poulet",q:500,u:"g"},{n:"courgettes",q:3,u:"",e:true},{n:"skyr nature",q:300,u:"g"},{n:"œuf",q:1,u:"",e:true},{n:"moutarde",q:1,u:"càs"},{n:"emmental râpé",q:60,u:"g"},{n:"ail (gousses)",q:2,u:"",e:true},{n:"huile d'olive",q:1,u:"càs"},{n:"herbes de Provence",q:1,u:"càc"},{n:"sel, poivre",q:null,u:""}],
+et:["Préchauffer le four à 190 °C. Couper les courgettes en rondelles fines et le poulet en dés.",
+"Saisir le poulet 5 min à feu vif dans l'huile avec l'ail et les herbes. Saler, poivrer.",
+"Faire revenir les courgettes 5 min dans la même poêle pour retirer une partie de leur eau.",
+"Mélanger skyr, œuf et moutarde. Assembler dans un plat : poulet, courgettes, sauce au skyr, emmental râpé.",
+"Enfourner 25 min à 190 °C jusqu'à gratiner. Laisser reposer 5 min avant de servir."]},
+
+{id:11,nom:"Salade tiède de lentilles, œuf mollet & chèvre",cat:"plat",base:2,temps:30,kcal:430,mac:[26,40,18],veg:true,sl:false,
+ings:[{n:"lentilles vertes crues",q:150,u:"g"},{n:"œufs",q:2,u:"",e:true},{n:"crottin de chèvre",q:1,u:"",e:true},{n:"carotte",q:1,u:"",e:true},{n:"échalote",q:1,u:"",e:true},{n:"moutarde à l'ancienne",q:1,u:"càc"},{n:"vinaigre de cidre",q:1,u:"càs"},{n:"huile d'olive",q:1.5,u:"càs"},{n:"persil frais",q:null,u:""},{n:"sel, poivre",q:null,u:""}],
+et:["Cuire les lentilles 22 min dans un grand volume d'eau non salée avec la carotte en petits dés. Égoutter, saler.",
+"Cuire les œufs mollets : 6 min dans l'eau bouillante, puis les passer sous l'eau froide et les écaler délicatement.",
+"Préparer la vinaigrette : moutarde, vinaigre, huile, sel, poivre, échalote finement ciselée.",
+"Mélanger les lentilles tièdes à la vinaigrette. Émietter le chèvre par-dessus.",
+"Poser les œufs mollets coupés en deux, parsemer de persil. Servir tiède."]},
+
+{id:12,nom:"Boulettes de dinde sauce tomate, spaghetti complets",cat:"plat",base:4,temps:40,kcal:480,mac:[36,58,11],veg:false,sl:true,
+ings:[{n:"dinde hachée (5 % MG)",q:500,u:"g"},{n:"spaghetti complets",q:280,u:"g"},{n:"tomates concassées",q:800,u:"g"},{n:"oignon",q:1,u:"",e:true},{n:"ail (gousses)",q:3,u:"",e:true},{n:"œuf",q:1,u:"",e:true},{n:"flocons d'avoine",q:40,u:"g"},{n:"huile d'olive",q:1.5,u:"càs"},{n:"origan séché",q:2,u:"càc"},{n:"basilic frais",q:null,u:""},{n:"sel, poivre",q:null,u:""}],
+et:["Mélanger dinde, œuf, flocons d'avoine, 1 gousse d'ail hachée, la moitié de l'origan, sel, poivre. Former des boulettes de la taille d'une noix (environ 20).",
+"Dorer les boulettes 5 min à feu moyen-vif dans l'huile. Réserver.",
+"Dans la même sauteuse, faire revenir l'oignon émincé 4 min avec le reste d'ail. Ajouter tomates, origan restant, sel, poivre. Mijoter 5 min.",
+"Remettre les boulettes dans la sauce, couvrir et mijoter 15 min à feu doux.",
+"Cuire les spaghetti al dente selon le paquet (9 à 11 min). Servir nappés de sauce et de boulettes, basilic ciselé par-dessus."]},
+
+/* ---------------- DESSERTS (12) — faibles en sucre ajouté ---------------- */
+{id:13,nom:"Mousse au chocolat légère au skyr",cat:"dessert",base:4,temps:15,kcal:165,mac:[11,12,8],veg:true,sl:false,
+ings:[{n:"chocolat noir 85 %",q:80,u:"g"},{n:"skyr nature",q:300,u:"g"},{n:"blancs d'œufs",q:2,u:"",e:true},{n:"cacao non sucré",q:1,u:"càs"},{n:"érythritol",q:2,u:"càs"},{n:"extrait de vanille",q:1,u:"càc"},{n:"sel",q:null,u:""}],
+et:["Faire fondre le chocolat au bain-marie ou au micro-ondes (2 × 30 s à 600 W, en remuant entre les deux).",
+"Mélanger le chocolat fondu tiède avec le skyr, le cacao, l'érythritol et la vanille jusqu'à obtenir une crème lisse.",
+"Monter les blancs en neige ferme avec une pincée de sel.",
+"Incorporer délicatement les blancs à la crème au chocolat, en trois fois, à la maryse.",
+"Répartir dans des verrines et réserver au frais au moins 2 h avant de servir (non compté dans le temps de préparation)."]},
+
+{id:14,nom:"Crumble pommes-cannelle aux flocons d'avoine",cat:"dessert",base:4,temps:40,kcal:230,mac:[4,34,9],veg:true,sl:true,
+ings:[{n:"pommes",q:4,u:"",e:true},{n:"flocons d'avoine",q:80,u:"g"},{n:"farine complète",q:40,u:"g"},{n:"huile de coco",q:30,u:"g"},{n:"érythritol",q:2,u:"càs"},{n:"cannelle",q:2,u:"càc"},{n:"jus de citron",q:1,u:"càs"},{n:"sel",q:null,u:""}],
+et:["Préchauffer le four à 180 °C. Éplucher les pommes, les couper en cubes, les mélanger au jus de citron et à la moitié de la cannelle. Verser dans un plat.",
+"Mélanger flocons, farine, érythritol, le reste de cannelle et une pincée de sel.",
+"Ajouter l'huile de coco fondue et sabler du bout des doigts jusqu'à obtenir des miettes grossières.",
+"Répartir le crumble sur les pommes sans tasser.",
+"Enfourner 30 min à 180 °C jusqu'à ce que le dessus soit doré. Servir tiède."]},
+
+{id:15,nom:"Banana bread complet sans sucre ajouté",cat:"dessert",base:4,temps:60,kcal:210,mac:[6,28,8],veg:true,sl:true,
+ings:[{n:"bananes bien mûres",q:3,u:"",e:true},{n:"farine complète",q:180,u:"g"},{n:"œufs",q:2,u:"",e:true},{n:"huile de colza",q:40,u:"ml"},{n:"lait d'amande",q:60,u:"ml"},{n:"levure chimique",q:1.5,u:"càc"},{n:"cannelle",q:1,u:"càc"},{n:"noix concassées",q:40,u:"g"},{n:"extrait de vanille",q:1,u:"càc"},{n:"sel",q:null,u:""}],
+et:["Préchauffer le four à 170 °C. Écraser les bananes à la fourchette en purée.",
+"Ajouter œufs, huile, lait d'amande et vanille. Bien mélanger.",
+"Incorporer farine, levure, cannelle et une pincée de sel, sans trop travailler la pâte. Ajouter les noix.",
+"Verser dans un moule à cake chemisé de papier cuisson.",
+"Cuire 45 à 50 min à 170 °C. Une lame plantée au centre doit ressortir sèche. Laisser refroidir avant de démouler. (8 tranches, 2 par portion.)"]},
+
+{id:16,nom:"Panna cotta amande-vanille, coulis de framboises",cat:"dessert",base:4,temps:20,kcal:120,mac:[2,12,6],veg:true,sl:true,
+ings:[{n:"lait d'amande",q:500,u:"ml"},{n:"framboises (fraîches ou surgelées)",q:250,u:"g"},{n:"agar-agar",q:2,u:"g"},{n:"érythritol",q:3,u:"càs"},{n:"extrait de vanille",q:2,u:"càc"},{n:"jus de citron",q:1,u:"càc"}],
+et:["Porter le lait d'amande à ébullition avec l'agar-agar, 2 càs d'érythritol et la vanille. Maintenir 1 min d'ébullition en fouettant (indispensable pour activer l'agar-agar).",
+"Verser dans 4 verrines. Laisser tiédir puis placer au frais au moins 2 h (prise complète).",
+"Chauffer les framboises 5 min à feu doux avec le reste d'érythritol et le jus de citron. Écraser, puis passer au tamis pour retirer les pépins (facultatif).",
+"Laisser refroidir le coulis.",
+"Napper les panna cotta de coulis au moment de servir."]},
+
+{id:17,nom:"Riz au lait d'amande vanille-cannelle",cat:"dessert",base:4,temps:35,kcal:185,mac:[4,34,3],veg:true,sl:true,
+ings:[{n:"riz rond",q:120,u:"g"},{n:"lait d'amande",q:800,u:"ml"},{n:"érythritol",q:3,u:"càs"},{n:"extrait de vanille",q:2,u:"càc"},{n:"cannelle",q:1,u:"càc"},{n:"zeste de citron",q:0.5,u:"",e:true},{n:"sel",q:null,u:""}],
+et:["Rincer le riz. Le blanchir 2 min dans l'eau bouillante, égoutter.",
+"Porter le lait d'amande à frémissement avec la vanille, le zeste et une pincée de sel.",
+"Ajouter le riz et cuire 25 à 30 min à feu très doux en remuant régulièrement, jusqu'à texture crémeuse.",
+"Hors du feu, incorporer l'érythritol. Retirer le zeste.",
+"Servir tiède ou froid, saupoudré de cannelle."]},
+
+{id:18,nom:"Fondant chocolat-courgette (sans beurre)",cat:"dessert",base:4,temps:40,kcal:190,mac:[7,16,11],veg:true,sl:true,
+ings:[{n:"courgette",q:250,u:"g"},{n:"chocolat noir 85 %",q:120,u:"g"},{n:"œufs",q:3,u:"",e:true},{n:"farine de riz",q:50,u:"g"},{n:"cacao non sucré",q:2,u:"càs"},{n:"érythritol",q:4,u:"càs"},{n:"levure chimique",q:1,u:"càc"},{n:"sel",q:null,u:""}],
+et:["Préchauffer le four à 180 °C. Éplucher et râper finement la courgette, la presser fortement dans un torchon pour retirer le maximum d'eau.",
+"Faire fondre le chocolat au bain-marie.",
+"Fouetter les œufs avec l'érythritol 2 min. Ajouter le chocolat fondu, puis la courgette.",
+"Incorporer farine de riz, cacao, levure et une pincée de sel.",
+"Verser dans un moule chemisé (environ 18 cm). Cuire 22 à 25 min à 180 °C : le centre doit rester légèrement tremblotant. Laisser refroidir avant de couper."]},
+
+{id:19,nom:"Nice cream banane-cacao-beurre de cacahuète",cat:"dessert",base:2,temps:10,kcal:200,mac:[5,32,7],veg:true,sl:true,
+ings:[{n:"bananes mûres (congelées en rondelles)",q:3,u:"",e:true},{n:"cacao non sucré",q:1.5,u:"càs"},{n:"beurre de cacahuète",q:1,u:"càs"},{n:"lait d'amande",q:40,u:"ml"},{n:"extrait de vanille",q:0.5,u:"càc"}],
+et:["La veille : couper les bananes en rondelles et les congeler à plat au moins 4 h.",
+"Mettre les rondelles congelées dans un blender puissant avec cacao, beurre de cacahuète, vanille et lait d'amande.",
+"Mixer par impulsions en raclant les bords, jusqu'à obtenir une texture de glace italienne (1 à 2 min).",
+"Servir immédiatement pour une texture souple, ou congeler 30 min pour une texture plus ferme."]},
+
+{id:20,nom:"Clafoutis léger aux cerises, farine de riz",cat:"dessert",base:4,temps:50,kcal:175,mac:[8,25,4],veg:true,sl:false,
+ings:[{n:"cerises dénoyautées",q:400,u:"g"},{n:"œufs",q:3,u:"",e:true},{n:"farine de riz",q:60,u:"g"},{n:"lait demi-écrémé",q:250,u:"ml"},{n:"fromage blanc 0 %",q:100,u:"g"},{n:"érythritol",q:3,u:"càs"},{n:"extrait de vanille",q:1,u:"càc"},{n:"sel",q:null,u:""}],
+et:["Préchauffer le four à 180 °C. Répartir les cerises dans un plat légèrement huilé.",
+"Fouetter les œufs avec l'érythritol. Ajouter la farine de riz et une pincée de sel.",
+"Incorporer le lait, le fromage blanc et la vanille : la pâte doit être fluide et homogène.",
+"Verser sur les cerises.",
+"Cuire 35 à 40 min à 180 °C, jusqu'à ce que le clafoutis soit pris et doré. Déguster tiède ou froid."]},
+
+{id:21,nom:"Yaourt glacé express aux fruits rouges",cat:"dessert",base:2,temps:5,kcal:120,mac:[11,15,1],veg:true,sl:false,
+ings:[{n:"fruits rouges surgelés",q:250,u:"g"},{n:"skyr nature",q:200,u:"g"},{n:"érythritol",q:1,u:"càs"},{n:"jus de citron",q:1,u:"càc"},{n:"menthe fraîche",q:null,u:""}],
+et:["Mettre les fruits rouges encore congelés dans un blender avec le skyr, l'érythritol et le jus de citron.",
+"Mixer par impulsions jusqu'à texture de glace onctueuse (environ 1 min). Racler les bords si nécessaire.",
+"Goûter et ajuster l'érythritol selon l'acidité des fruits.",
+"Servir immédiatement dans des coupes, décoré de menthe."]},
+
+{id:22,nom:"Compote pomme-poire vanille & granola maison",cat:"dessert",base:4,temps:30,kcal:215,mac:[4,32,8],veg:true,sl:true,
+ings:[{n:"pommes",q:3,u:"",e:true},{n:"poires",q:2,u:"",e:true},{n:"extrait de vanille",q:1,u:"càc"},{n:"flocons d'avoine",q:80,u:"g"},{n:"amandes concassées",q:30,u:"g"},{n:"huile de coco",q:1,u:"càs"},{n:"miel",q:1,u:"càs"},{n:"cannelle",q:1,u:"càc"}],
+et:["Préchauffer le four à 160 °C. Mélanger flocons, amandes, huile de coco fondue, miel et cannelle.",
+"Étaler sur une plaque et cuire 15 min à 160 °C en remuant à mi-cuisson, jusqu'à coloration dorée. Laisser refroidir (le granola croustille en refroidissant).",
+"Éplucher pommes et poires, les couper en morceaux. Cuire 15 min à feu doux à couvert avec 2 càs d'eau et la vanille.",
+"Écraser grossièrement à la fourchette pour une compote avec des morceaux.",
+"Servir la compote tiède ou froide, coiffée de granola au dernier moment."]},
+
+{id:23,nom:"Cookies avoine-banane-chocolat noir",cat:"dessert",base:4,temps:25,kcal:180,mac:[5,24,7],veg:true,sl:true,
+ings:[{n:"bananes mûres",q:2,u:"",e:true},{n:"flocons d'avoine",q:150,u:"g"},{n:"chocolat noir 85 % (en pépites)",q:50,u:"g"},{n:"beurre de cacahuète",q:1,u:"càs"},{n:"cannelle",q:0.5,u:"càc"},{n:"sel",q:null,u:""}],
+et:["Préchauffer le four à 180 °C. Écraser les bananes en purée lisse.",
+"Mélanger avec les flocons, le beurre de cacahuète, la cannelle et une pincée de sel. Laisser reposer 5 min (les flocons absorbent).",
+"Hacher le chocolat en pépites et l'incorporer.",
+"Former 12 cookies à la cuillère sur une plaque chemisée, aplatir légèrement (ils ne s'étalent pas à la cuisson).",
+"Cuire 14 à 16 min à 180 °C jusqu'à ce que les bords dorent. Laisser refroidir 10 min : ils raffermissent. (3 cookies par portion.)"]},
+
+{id:24,nom:"Tiramisu léger skyr-café aux biscuits complets",cat:"dessert",base:4,temps:20,kcal:195,mac:[13,22,6],veg:true,sl:false,
+ings:[{n:"skyr nature",q:350,u:"g"},{n:"fromage blanc 20 % MG",q:100,u:"g"},{n:"biscuits secs complets",q:8,u:"",e:true},{n:"café fort refroidi",q:150,u:"ml"},{n:"érythritol",q:3,u:"càs"},{n:"cacao non sucré",q:1.5,u:"càs"},{n:"extrait de vanille",q:1,u:"càc"}],
+et:["Préparer le café et le laisser refroidir complètement.",
+"Fouetter skyr, fromage blanc, érythritol et vanille jusqu'à texture crémeuse.",
+"Tremper rapidement les biscuits dans le café (1 seconde par face, sinon ils se délitent) et tapisser le fond de 4 verrines.",
+"Alterner crème et biscuits imbibés, en terminant par la crème.",
+"Réserver 3 h au frais (indispensable pour que les biscuits s'attendrissent). Saupoudrer de cacao au moment de servir."]},
+
+/* ---------------- APÉRO / SNACKS (12) ---------------- */
+{id:25,nom:"Houmous citron-cumin & bâtonnets de légumes",cat:"apero",base:4,temps:15,kcal:180,mac:[7,16,10],veg:true,sl:true,
+ings:[{n:"pois chiches cuits égouttés",q:400,u:"g"},{n:"tahini (purée de sésame)",q:2,u:"càs"},{n:"citron (jus)",q:1,u:"",e:true},{n:"ail (gousse)",q:1,u:"",e:true},{n:"cumin moulu",q:1,u:"càc"},{n:"huile d'olive",q:1,u:"càs"},{n:"eau froide",q:60,u:"ml"},{n:"carottes",q:2,u:"",e:true},{n:"concombre",q:0.5,u:"",e:true},{n:"sel",q:null,u:""}],
+et:["Mixer pois chiches, tahini, jus de citron, ail, cumin et sel.",
+"Ajouter l'eau froide progressivement en mixant jusqu'à texture lisse et aérienne (l'eau froide rend le houmous plus onctueux).",
+"Goûter, rectifier citron et sel.",
+"Tailler carottes et concombre en bâtonnets.",
+"Servir le houmous dans un bol, arrosé d'huile d'olive et saupoudré de cumin, entouré des bâtonnets."]},
+
+{id:26,nom:"Chips de kale au paprika fumé",cat:"apero",base:2,temps:25,kcal:80,mac:[3,6,5],veg:true,sl:true,
+ings:[{n:"chou kale",q:200,u:"g"},{n:"huile d'olive",q:1,u:"càs"},{n:"paprika fumé",q:1,u:"càc"},{n:"levure maltée (facultatif)",q:1,u:"càs"},{n:"sel",q:null,u:""}],
+et:["Préchauffer le four à 150 °C. Laver le kale et le sécher parfaitement (une feuille humide ne croustille pas).",
+"Retirer les tiges dures, déchirer les feuilles en morceaux de la taille d'une chips.",
+"Masser les feuilles avec l'huile, le paprika et une petite pincée de sel : chaque feuille doit être à peine enrobée.",
+"Étaler en une seule couche sur deux plaques, sans chevauchement.",
+"Cuire 18 à 20 min à 150 °C en surveillant les 5 dernières minutes : les chips doivent être sèches et croustillantes, pas brunes. Saupoudrer de levure maltée."]},
+
+{id:27,nom:"Energy balls dattes-cacao-noisettes",cat:"apero",base:4,temps:15,kcal:150,mac:[3,18,7],veg:true,sl:true,
+ings:[{n:"dattes Medjool dénoyautées",q:150,u:"g"},{n:"noisettes",q:80,u:"g"},{n:"flocons d'avoine",q:40,u:"g"},{n:"cacao non sucré",q:2,u:"càs"},{n:"eau",q:1,u:"càs"},{n:"sel",q:null,u:""}],
+et:["Si les dattes sont sèches, les tremper 10 min dans l'eau chaude et les égoutter.",
+"Mixer les noisettes en poudre grossière. Réserver 1 càs pour l'enrobage.",
+"Ajouter dattes, flocons, cacao et une pincée de sel. Mixer jusqu'à obtenir une pâte qui se tient (ajouter 1 càs d'eau si besoin).",
+"Former 12 boules de la taille d'une noix en pressant fermement entre les paumes.",
+"Rouler dans la poudre de noisette réservée. Conserver au frais (2 semaines). 3 boules par portion."]},
+
+{id:28,nom:"Mini-cakes salés courgette-feta-menthe",cat:"apero",base:4,temps:35,kcal:165,mac:[8,12,9],veg:true,sl:false,
+ings:[{n:"courgette",q:1,u:"",e:true},{n:"feta",q:100,u:"g"},{n:"œufs",q:2,u:"",e:true},{n:"farine complète",q:100,u:"g"},{n:"lait demi-écrémé",q:60,u:"ml"},{n:"huile d'olive",q:1.5,u:"càs"},{n:"levure chimique",q:1,u:"càc"},{n:"menthe fraîche ciselée",q:2,u:"càs"},{n:"sel, poivre",q:null,u:""}],
+et:["Préchauffer le four à 180 °C. Râper la courgette et la presser dans un torchon.",
+"Fouetter œufs, lait et huile. Incorporer farine, levure, sel, poivre.",
+"Ajouter courgette, feta émiettée et menthe. Mélanger sans insister.",
+"Répartir dans 12 empreintes à mini-muffins (huilées si nécessaire).",
+"Cuire 20 à 22 min à 180 °C jusqu'à ce qu'ils soient dorés et qu'une lame ressorte sèche. Tièdes ou froids. 3 par portion."]},
+
+{id:29,nom:"Tzatziki au yaourt grec 0 % & pita complète",cat:"apero",base:4,temps:15,kcal:130,mac:[9,17,3],veg:true,sl:false,
+ings:[{n:"yaourt grec 0 %",q:300,u:"g"},{n:"concombre",q:1,u:"",e:true},{n:"ail (gousse)",q:1,u:"",e:true},{n:"aneth ou menthe ciselée",q:2,u:"càs"},{n:"jus de citron",q:1,u:"càs"},{n:"huile d'olive",q:1,u:"càc"},{n:"pains pita complets",q:2,u:"",e:true},{n:"sel, poivre",q:null,u:""}],
+et:["Râper le concombre avec la peau, le saler et le laisser dégorger 10 min dans une passoire. Presser fortement à la main.",
+"Mélanger le yaourt avec l'ail pressé, l'herbe choisie, le jus de citron, sel et poivre.",
+"Incorporer le concombre pressé. Réserver au frais.",
+"Griller les pitas au four 5 min à 200 °C ou au grille-pain, les couper en triangles.",
+"Servir le tzatziki arrosé d'un trait d'huile d'olive, avec les triangles de pita."]},
+
+{id:30,nom:"Guacamole & chips de tortilla au four",cat:"apero",base:4,temps:20,kcal:210,mac:[4,20,13],veg:true,sl:true,
+ings:[{n:"avocats mûrs",q:2,u:"",e:true},{n:"tomate",q:1,u:"",e:true},{n:"oignon rouge",q:0.5,u:"",e:true},{n:"citron vert (jus)",q:1,u:"",e:true},{n:"coriandre fraîche ciselée",q:2,u:"càs"},{n:"tortillas de maïs",q:4,u:"",e:true},{n:"huile d'olive",q:1,u:"càc"},{n:"cumin moulu",q:0.5,u:"càc"},{n:"sel, piment",q:null,u:""}],
+et:["Préchauffer le four à 190 °C. Badigeonner très légèrement les tortillas d'huile, les couper en 8 triangles chacune.",
+"Étaler les triangles sur une plaque, saler. Cuire 8 à 10 min à 190 °C jusqu'à croustillant doré. Laisser refroidir.",
+"Écraser les avocats à la fourchette avec le jus de citron vert (garder des morceaux).",
+"Ajouter tomate en petits dés, oignon finement haché, coriandre, cumin, sel et piment selon goût.",
+"Servir immédiatement (l'avocat s'oxyde vite) avec les chips."]},
+
+{id:31,nom:"Rillettes de sardine au fromage frais léger",cat:"apero",base:4,temps:10,kcal:140,mac:[11,3,9],veg:false,sl:false,
+ings:[{n:"sardines à l'huile égouttées",q:2,u:"",e:true},{n:"fromage frais léger (type carré frais)",q:100,u:"g"},{n:"échalote",q:1,u:"",e:true},{n:"jus de citron",q:1,u:"càs"},{n:"ciboulette ciselée",q:2,u:"càs"},{n:"moutarde",q:1,u:"càc"},{n:"pain complet ou crackers de seigle",q:4,u:"",e:true},{n:"poivre",q:null,u:""}],
+et:["Égoutter soigneusement les sardines (boîtes de 2 filets ; compter 1 boîte pour 2 personnes) et retirer l'arête centrale si souhaité.",
+"Écraser les sardines à la fourchette avec le fromage frais et la moutarde.",
+"Ajouter l'échalote finement hachée, le jus de citron, la ciboulette et le poivre.",
+"Mélanger en gardant une texture rustique, pas lisse.",
+"Réserver 30 min au frais et servir sur des toasts de pain complet grillé."]},
+
+{id:32,nom:"Falafels au four, sauce yaourt-menthe",cat:"apero",base:4,temps:35,kcal:190,mac:[10,22,7],veg:true,sl:false,
+ings:[{n:"pois chiches secs (trempés 12 h, NON cuits)",q:200,u:"g"},{n:"oignon",q:0.5,u:"",e:true},{n:"ail (gousses)",q:2,u:"",e:true},{n:"persil + coriandre frais",q:30,u:"g"},{n:"cumin moulu",q:1.5,u:"càc"},{n:"farine de pois chiche",q:1,u:"càs"},{n:"levure chimique",q:0.5,u:"càc"},{n:"huile d'olive",q:1.5,u:"càs"},{n:"yaourt grec 0 %",q:150,u:"g"},{n:"menthe ciselée",q:1,u:"càs"},{n:"jus de citron",q:1,u:"càs"},{n:"sel",q:null,u:""}],
+et:["La veille : faire tremper les pois chiches secs 12 h. Ne pas utiliser de pois chiches cuits, les falafels s'effondreraient.",
+"Préchauffer le four à 200 °C. Mixer pois chiches égouttés, oignon, ail, herbes, cumin et sel en semoule grossière (pas en purée).",
+"Ajouter farine et levure. Former 16 boulettes en pressant fermement, badigeonner d'huile.",
+"Cuire 25 min à 200 °C en retournant à mi-cuisson, jusqu'à doré et croustillant.",
+"Mélanger yaourt, menthe, citron et sel. Servir les falafels chauds avec la sauce. 4 par portion."]},
+
+{id:33,nom:"Chips de betterave & panais au four",cat:"apero",base:2,temps:35,kcal:110,mac:[2,16,4],veg:true,sl:true,
+ings:[{n:"betterave crue",q:1,u:"",e:true},{n:"panais",q:1,u:"",e:true},{n:"huile d'olive",q:1,u:"càs"},{n:"romarin séché",q:1,u:"càc"},{n:"sel",q:null,u:""}],
+et:["Préchauffer le four à 160 °C. Éplucher betterave et panais.",
+"Les trancher très finement (2 mm) à la mandoline — l'épaisseur régulière est la clé du croustillant.",
+"Sécher les tranches dans un torchon, les enrober d'huile et de romarin.",
+"Étaler en une seule couche sur deux plaques chemisées, sans chevauchement.",
+"Cuire 25 à 30 min à 160 °C en retournant à mi-cuisson. Retirer les chips dès qu'elles sont sèches (la betterave fonce naturellement). Saler à la sortie ; elles croustillent en refroidissant."]},
+
+{id:34,nom:"Billes de melon au jambon cru & basilic",cat:"apero",base:4,temps:15,kcal:95,mac:[7,10,3],veg:false,sl:true,
+ings:[{n:"melon charentais",q:1,u:"",e:true},{n:"jambon cru dégraissé (tranches)",q:6,u:"",e:true},{n:"feuilles de basilic",q:12,u:"",e:true},{n:"vinaigre balsamique",q:1,u:"càs"},{n:"poivre",q:null,u:""}],
+et:["Couper le melon en deux, l'épépiner, prélever des billes à la cuillère parisienne (ou couper en cubes de 2 cm).",
+"Couper chaque tranche de jambon en deux dans la longueur.",
+"Enrouler chaque bille de melon d'une demi-tranche de jambon avec une feuille de basilic, piquer d'un cure-dent.",
+"Disposer sur un plat, arroser d'un trait de balsamique, poivrer.",
+"Réserver au frais jusqu'au service (préparer moins d'1 h à l'avance)."]},
+
+{id:35,nom:"Tartinade betterave-feta au cumin",cat:"apero",base:4,temps:10,kcal:120,mac:[5,9,7],veg:true,sl:false,
+ings:[{n:"betteraves cuites",q:250,u:"g"},{n:"feta",q:100,u:"g"},{n:"yaourt grec 0 %",q:2,u:"càs"},{n:"cumin moulu",q:1,u:"càc"},{n:"jus de citron",q:1,u:"càs"},{n:"huile d'olive",q:1,u:"càc"},{n:"crackers de seigle ou légumes",q:null,u:""},{n:"sel, poivre",q:null,u:""}],
+et:["Couper les betteraves cuites en morceaux.",
+"Mixer avec la feta, le yaourt, le cumin et le jus de citron jusqu'à texture lisse et rose vif.",
+"Goûter avant de saler : la feta est déjà salée. Poivrer.",
+"Verser dans un bol, arroser d'un filet d'huile d'olive.",
+"Servir frais avec crackers de seigle ou bâtonnets de légumes."]},
+
+{id:36,nom:"Pois chiches grillés croustillants paprika-cumin",cat:"apero",base:4,temps:40,kcal:130,mac:[6,16,4],veg:true,sl:true,
+ings:[{n:"pois chiches cuits égouttés",q:400,u:"g"},{n:"huile d'olive",q:1,u:"càs"},{n:"paprika fumé",q:1,u:"càc"},{n:"cumin moulu",q:1,u:"càc"},{n:"ail en poudre",q:0.5,u:"càc"},{n:"sel",q:null,u:""}],
+et:["Préchauffer le four à 200 °C. Rincer les pois chiches et les sécher très soigneusement dans un torchon (retirer les peaux qui se détachent : plus croustillant).",
+"Les étaler sur une plaque et les enfourner 15 min À SEC, sans huile ni épices (ils sèchent d'abord).",
+"Sortir la plaque, enrober les pois chiches d'huile et remettre 15 min à 200 °C en secouant à mi-cuisson.",
+"À la sortie du four, mélanger immédiatement avec paprika, cumin, ail en poudre et sel.",
+"Laisser tiédir 10 min sur la plaque : ils finissent de croustiller. À consommer dans la journée."]},
+
+/* ---------------- BOISSONS APÉRO (12) — sans alcool, peu sucrées ---------------- */
+{id:37,nom:"Virgin mojito à l'érythritol",cat:"boisson",base:2,temps:10,kcal:15,mac:[0,3,0],veg:true,sl:true,
+ings:[{n:"citrons verts",q:2,u:"",e:true},{n:"feuilles de menthe fraîche",q:16,u:"",e:true},{n:"érythritol",q:2,u:"càc"},{n:"eau pétillante",q:400,u:"ml"},{n:"glaçons",q:8,u:"",e:true}],
+et:["Couper les citrons verts en quartiers. En répartir la moitié dans 2 grands verres avec la menthe et l'érythritol.",
+"Piler doucement au pilon pour libérer les jus et les huiles de la menthe, sans déchiqueter les feuilles (amertume).",
+"Remplir les verres de glaçons.",
+"Compléter d'eau pétillante bien froide, remuer une fois de bas en haut.",
+"Décorer d'un brin de menthe et d'un quartier de citron vert."]},
+
+{id:38,nom:"Citronnade gingembre-menthe",cat:"boisson",base:4,temps:15,kcal:20,mac:[0,5,0],veg:true,sl:true,
+ings:[{n:"citrons jaunes",q:3,u:"",e:true},{n:"gingembre frais",q:30,u:"g"},{n:"érythritol",q:3,u:"càs"},{n:"eau froide",q:800,u:"ml"},{n:"feuilles de menthe",q:10,u:"",e:true},{n:"glaçons",q:null,u:""}],
+et:["Râper le gingembre. Le faire infuser 5 min dans 200 ml d'eau frémissante avec l'érythritol, puis filtrer.",
+"Presser les citrons.",
+"Mélanger le jus de citron, l'infusion de gingembre refroidie et le reste d'eau froide.",
+"Ajouter la menthe légèrement froissée entre les doigts. Réserver au frais 1 h minimum.",
+"Servir sur glaçons. Ajuster l'érythritol selon l'acidité des citrons."]},
+
+{id:39,nom:"Thé glacé pêche-romarin sans sucre",cat:"boisson",base:4,temps:15,kcal:25,mac:[0,6,0],veg:true,sl:true,
+ings:[{n:"sachets de thé noir (ou 2 càs en vrac)",q:3,u:"",e:true},{n:"pêches mûres",q:2,u:"",e:true},{n:"branche de romarin",q:1,u:"",e:true},{n:"érythritol",q:2,u:"càs"},{n:"eau",q:1000,u:"ml"},{n:"glaçons",q:null,u:""}],
+et:["Faire chauffer l'eau à 90 °C (pas bouillante : le thé deviendrait amer). Infuser le thé 4 min, retirer les sachets.",
+"Ajouter l'érythritol et le romarin dans le thé chaud, laisser infuser 5 min, retirer le romarin.",
+"Couper les pêches en fines lamelles, les ajouter au thé tiède.",
+"Réfrigérer au moins 3 h : les pêches parfument le thé.",
+"Servir très frais sur glaçons, avec quelques lamelles de pêche dans chaque verre."]},
+
+{id:40,nom:"Spritz sans alcool kombucha-orange",cat:"boisson",base:2,temps:5,kcal:45,mac:[0,10,0],veg:true,sl:true,
+ings:[{n:"kombucha nature ou gingembre",q:300,u:"ml"},{n:"orange (jus)",q:1,u:"",e:true},{n:"orange (rondelles)",q:0.5,u:"",e:true},{n:"eau pétillante",q:100,u:"ml"},{n:"glaçons",q:8,u:"",e:true},{n:"olive verte (déco, facultatif)",q:2,u:"",e:true}],
+et:["Remplir 2 verres à vin de glaçons.",
+"Presser l'orange, répartir le jus dans les verres.",
+"Ajouter le kombucha bien froid, puis l'eau pétillante.",
+"Remuer une seule fois, délicatement, pour préserver les bulles.",
+"Décorer d'une demi-rondelle d'orange et, pour le clin d'œil au spritz, d'une olive verte sur pique."]},
+
+{id:41,nom:"Smoothie vert concombre-pomme-citron vert",cat:"boisson",base:2,temps:10,kcal:75,mac:[1,17,0],veg:true,sl:true,
+ings:[{n:"concombre",q:0.5,u:"",e:true},{n:"pommes vertes",q:2,u:"",e:true},{n:"citron vert (jus)",q:1,u:"",e:true},{n:"feuilles de menthe",q:8,u:"",e:true},{n:"eau froide",q:150,u:"ml"},{n:"glaçons",q:6,u:"",e:true}],
+et:["Laver le concombre et les pommes (garder la peau : fibres et couleur).",
+"Couper le concombre en tronçons et les pommes en quartiers, sans le cœur.",
+"Mixer avec le jus de citron vert, la menthe, l'eau et les glaçons, 1 min à pleine puissance.",
+"Ajuster la texture avec un peu d'eau si nécessaire.",
+"Servir immédiatement, bien froid."]},
+
+{id:42,nom:"Agua fresca pastèque-basilic",cat:"boisson",base:4,temps:10,kcal:50,mac:[1,12,0],veg:true,sl:true,
+ings:[{n:"chair de pastèque",q:800,u:"g"},{n:"citron vert (jus)",q:1,u:"",e:true},{n:"feuilles de basilic",q:8,u:"",e:true},{n:"eau froide",q:200,u:"ml"},{n:"glaçons",q:null,u:""},{n:"sel",q:null,u:""}],
+et:["Couper la pastèque en cubes en retirant les pépins visibles.",
+"Mixer avec le jus de citron vert, le basilic, l'eau et une toute petite pincée de sel (elle rehausse le sucré naturel).",
+"Passer au tamis pour une texture limpide (facultatif : garder la pulpe pour plus de fibres).",
+"Réserver au frais 30 min.",
+"Remuer avant de servir sur glaçons, avec une petite feuille de basilic."]},
+
+{id:43,nom:"Virgin margarita au sel fumé",cat:"boisson",base:2,temps:10,kcal:40,mac:[0,9,0],veg:true,sl:true,
+ings:[{n:"citrons verts",q:2,u:"",e:true},{n:"orange (jus)",q:1,u:"",e:true},{n:"érythritol",q:2,u:"càc"},{n:"eau pétillante",q:200,u:"ml"},{n:"sel (fumé si possible)",q:1,u:"càc"},{n:"glaçons",q:8,u:"",e:true}],
+et:["Passer un quartier de citron vert sur le bord de 2 verres, puis retourner les verres dans une soucoupe de sel pour givrer le bord.",
+"Presser les citrons verts et l'orange.",
+"Dans un shaker (ou un bocal fermé), agiter les jus avec l'érythritol et la moitié des glaçons, 15 secondes.",
+"Verser dans les verres sur les glaçons restants, sans détruire le bord givré.",
+"Allonger d'eau pétillante, décorer d'une rondelle de citron vert."]},
+
+{id:44,nom:"Pétillant pomme-romarin",cat:"boisson",base:2,temps:10,kcal:55,mac:[0,13,0],veg:true,sl:true,
+ings:[{n:"jus de pomme trouble (100 % fruit)",q:200,u:"ml"},{n:"eau pétillante",q:200,u:"ml"},{n:"branches de romarin",q:2,u:"",e:true},{n:"citron (jus)",q:0.5,u:"",e:true},{n:"glaçons",q:8,u:"",e:true}],
+et:["Chauffer 3 min le jus de pomme avec 1 branche de romarin à feu doux, sans bouillir. Laisser infuser 5 min hors du feu, retirer le romarin, laisser refroidir.",
+"Ajouter le jus de citron au jus de pomme infusé.",
+"Remplir 2 verres de glaçons, répartir le jus de pomme au romarin.",
+"Compléter d'eau pétillante, remuer une fois.",
+"Décorer chaque verre d'une petite branche de romarin frais."]},
+
+{id:45,nom:"Lassi mangue léger au skyr",cat:"boisson",base:2,temps:10,kcal:130,mac:[9,22,1],veg:true,sl:false,
+ings:[{n:"mangue mûre",q:1,u:"",e:true},{n:"skyr nature",q:150,u:"g"},{n:"eau froide",q:150,u:"ml"},{n:"cardamome moulue",q:0.25,u:"càc"},{n:"jus de citron vert",q:1,u:"càc"},{n:"glaçons",q:4,u:"",e:true}],
+et:["Éplucher la mangue et prélever la chair autour du noyau.",
+"Mixer la mangue avec le skyr, l'eau, la cardamome, le citron vert et les glaçons, 1 min.",
+"Ajuster l'épaisseur avec un peu d'eau : le lassi doit se boire à la paille épaisse.",
+"Goûter : si la mangue est bien mûre, aucun sucre n'est nécessaire.",
+"Servir immédiatement, avec une pincée de cardamome en surface."]},
+
+{id:46,nom:"Sangria sans alcool au thé hibiscus",cat:"boisson",base:4,temps:15,kcal:60,mac:[0,14,0],veg:true,sl:true,
+ings:[{n:"fleurs d'hibiscus séchées (ou 4 sachets d'infusion)",q:15,u:"g"},{n:"eau",q:750,u:"ml"},{n:"orange",q:1,u:"",e:true},{n:"citron",q:0.5,u:"",e:true},{n:"pêche ou nectarine",q:1,u:"",e:true},{n:"bâton de cannelle",q:1,u:"",e:true},{n:"érythritol",q:2,u:"càs"},{n:"eau pétillante",q:250,u:"ml"},{n:"glaçons",q:null,u:""}],
+et:["Infuser l'hibiscus et la cannelle 8 min dans l'eau frémissante. Filtrer, ajouter l'érythritol, laisser refroidir.",
+"Couper orange, citron et pêche en fines demi-rondelles.",
+"Réunir l'infusion froide et les fruits dans un pichet. Réfrigérer au moins 2 h : les fruits macèrent.",
+"Au moment de servir, ajouter l'eau pétillante et des glaçons.",
+"Servir en veillant à mettre des fruits macérés dans chaque verre."]},
+
+{id:47,nom:"Cold brew tonic au citron",cat:"boisson",base:2,temps:10,kcal:20,mac:[0,5,0],veg:true,sl:true,
+ings:[{n:"café moulu (mouture grossière)",q:30,u:"g"},{n:"eau froide",q:300,u:"ml"},{n:"tonic light (sans sucre)",q:200,u:"ml"},{n:"citron (rondelles)",q:0.5,u:"",e:true},{n:"glaçons",q:8,u:"",e:true}],
+et:["La veille : mélanger le café moulu et l'eau froide dans un bocal. Fermer et laisser infuser 12 h au réfrigérateur.",
+"Filtrer le cold brew à travers un filtre à café ou une étamine.",
+"Remplir 2 verres hauts de glaçons, ajouter une rondelle de citron.",
+"Verser le tonic light aux deux tiers du verre.",
+"Verser délicatement le cold brew sur le dessus : il forme une couche sombre au-dessus du tonic. Remuer au moment de boire."]},
+
+{id:48,nom:"Limonade fraise-basilic",cat:"boisson",base:4,temps:15,kcal:35,mac:[0,8,0],veg:true,sl:true,
+ings:[{n:"fraises",q:250,u:"g"},{n:"citrons jaunes",q:2,u:"",e:true},{n:"feuilles de basilic",q:8,u:"",e:true},{n:"érythritol",q:2,u:"càs"},{n:"eau froide",q:700,u:"ml"},{n:"glaçons",q:null,u:""}],
+et:["Équeuter les fraises. En réserver 4 pour la décoration.",
+"Mixer les fraises avec le jus des citrons, l'érythritol et 200 ml d'eau.",
+"Passer au tamis pour retirer les graines (facultatif).",
+"Ajouter le reste d'eau et le basilic froissé. Réfrigérer 1 h.",
+"Servir sur glaçons avec une fraise fendue sur le bord du verre et une feuille de basilic."]},
+];
+/* ============== HELPERS ============== */
+const CATS = [
+  { key: "plat", label: "Plats", ico: "🍽️" },
+  { key: "dessert", label: "Desserts", ico: "🍓" },
+  { key: "apero", label: "Apéro", ico: "🥨" },
+  { key: "boisson", label: "Boissons", ico: "🥤" },
+];
+const CAT_LABEL = { plat: "Plat", dessert: "Dessert", apero: "Apéro", boisson: "Boisson" };
+const CAT_COLOR = { plat: "#3D7A47", dessert: "#E07B2E", apero: "#C4622D", boisson: "#4E8F8B" };
+
+const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function frac(v) {
+  const ent = Math.floor(v);
+  const r = Math.round((v - ent) * 4) / 4;
+  const F = { 0.25: "¼", 0.5: "½", 0.75: "¾" };
+  if (r === 0) return String(ent);
+  if (r === 1) return String(ent + 1);
+  return ent === 0 ? F[r] : ent + " " + F[r];
+}
+
+function fmtQty(ing, factor) {
+  if (ing.q == null) return { qty: "", note: "selon goût" };
+  let v = ing.q * factor;
+  if (ing.u === "g" || ing.u === "ml") {
+    if (v >= 100) v = Math.round(v / 5) * 5;
+    else if (v >= 20) v = Math.round(v / 2) * 2;
+    else v = Math.round(v * 2) / 2;
+    return { qty: String(v).replace(".", ",") + " " + ing.u, note: "" };
+  }
+  if (ing.u === "càs" || ing.u === "càc") return { qty: frac(v) + " " + ing.u, note: "" };
+  if (ing.e) {
+    const lo = Math.floor(v), hi = Math.ceil(v);
+    if (lo === hi) return { qty: String(lo), note: "" };
+    if (lo === 0) return { qty: "1", note: "(petit)" };
+    return { qty: lo + " à " + hi, note: "" };
+  }
+  return { qty: String(Math.round(v * 2) / 2).replace(".", ","), note: "" };
+}
+
+/* ============== PERSISTANCE (localStorage) ============== */
+const LS_FAVS = "rh_favs", LS_USER = "rh_user";
+function loadJSON(k, dflt) { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } }
+function saveFavs() { try { localStorage.setItem(LS_FAVS, JSON.stringify([...state.favs])); } catch {} }
+function saveUser() { try { localStorage.setItem(LS_USER, JSON.stringify(state.userRecettes)); } catch {} }
+
+/* ============== ÉTAT ============== */
+const state = {
+  tab: "plat",
+  q: "",
+  filters: { veg: false, sl: false, kcal: false, min30: false, fav: false },
+  favs: new Set(loadJSON(LS_FAVS, [])),
+  userRecettes: loadJSON(LS_USER, []),
+  open: null,          // recette ouverte
+  pers: 2,             // portions dans la fiche
+  done: new Set(),     // étapes cochées
+  showForm: false,
+  formIngs: [{ n: "", q: "", u: "g" }],
+  formErr: "",
+};
+
+const allRecettes = () => [...RECETTES, ...state.userRecettes];
+
+function visibles() {
+  const nq = norm(state.q.trim());
+  const f = state.filters;
+  return allRecettes().filter((r) => {
+    if (r.cat !== state.tab) return false;
+    if (f.veg && !r.veg) return false;
+    if (f.sl && !r.sl) return false;
+    if (f.kcal && !(r.kcal > 0 && r.kcal < 400)) return false;
+    if (f.min30 && !(r.temps > 0 && r.temps < 30)) return false;
+    if (f.fav && !state.favs.has(r.id)) return false;
+    if (nq && !norm(r.nom).includes(nq) && !r.ings.some((i) => norm(i.n).includes(nq))) return false;
+    return true;
+  });
+}
+
+/* ============== RENDUS ============== */
+const app = document.getElementById("app");
+
+function render() {
+  const chips = [
+    ["fav", "❤️ Favoris"], ["veg", "Végétarien"], ["sl", "Sans lactose"],
+    ["kcal", "&lt; 400 kcal"], ["min30", "&lt; 30 min"],
+  ];
+  const list = visibles();
+  app.innerHTML = `
+    <div class="hdr">
+      <div class="brand">Mes recettes <em>healthy</em></div>
+      <input class="search" id="search" placeholder="Rechercher un nom ou un ingrédient…" value="${esc(state.q)}">
+      <div class="chips">
+        ${chips.map(([k, lbl]) => `<button class="chip${state.filters[k] ? " on" : ""}" data-filter="${k}">${lbl}</button>`).join("")}
+      </div>
+    </div>
+    <div class="list">
+      ${list.map((r) => `
+        <div class="card" data-open="${r.id}">
+          <div class="cbar" style="background:${CAT_COLOR[r.cat]}"></div>
+          <div class="cbody">
+            <div class="cname">${esc(r.nom)}</div>
+            <div class="cmeta">
+              <span>🔥 ${r.kcal} kcal/pers.</span>
+              <span>⏱ ${r.temps} min</span>
+              ${r.perso ? '<span class="badge b-perso">Perso</span>' : ""}
+              ${r.veg ? '<span class="badge b-veg">Végé</span>' : ""}
+            </div>
+          </div>
+          <button class="fav" data-fav="${r.id}" aria-label="Favori">${state.favs.has(r.id) ? "❤️" : "🤍"}</button>
+        </div>`).join("")}
+      ${list.length === 0 ? '<div class="empty">Aucune recette ne correspond.<br>Modifie la recherche ou désactive un filtre.</div>' : ""}
+    </div>
+    <button class="fab" id="fab" aria-label="Ajouter ma recette">＋</button>
+    <div class="tabs">
+      ${CATS.map((c) => `<button class="tab${state.tab === c.key ? " on" : ""}" data-tab="${c.key}"><span class="ico">${c.ico}</span>${c.label}</button>`).join("")}
+    </div>
+    ${state.open ? renderSheet(state.open) : ""}
+    ${state.showForm ? renderForm() : ""}
+  `;
+  bind();
+}
+
+function renderSheet(r) {
+  const factor = state.pers / r.base;
+  return `
+  <div class="sheet">
+    <div class="shdr">
+      <button class="back" id="closeSheet">← Retour</button>
+      <div style="flex:1"></div>
+      <button class="fav" data-fav="${r.id}" data-insheet="1">${state.favs.has(r.id) ? "❤️" : "🤍"}</button>
+    </div>
+    <div class="scont">
+      <div class="rtitle">${esc(r.nom)}</div>
+      <div class="rmeta">
+        <span class="pill" style="color:${CAT_COLOR[r.cat]};font-weight:800">${CAT_LABEL[r.cat]}</span>
+        <span class="pill">⏱ ${r.temps} min</span>
+        <span class="pill">🔥 ${r.kcal} kcal / portion</span>
+        ${r.perso ? '<span class="pill" style="color:#E07B2E;font-weight:800">Perso</span>' : ""}
+      </div>
+      ${r.mac ? `<div class="macros">
+        <div class="mac"><b>${Math.round(r.mac[0] * 10) / 10} g</b><span>protéines</span></div>
+        <div class="mac"><b>${Math.round(r.mac[1] * 10) / 10} g</b><span>glucides</span></div>
+        <div class="mac"><b>${Math.round(r.mac[2] * 10) / 10} g</b><span>lipides</span></div>
+      </div>` : ""}
+      <div class="portions">
+        <button class="pbtn" id="persMinus" aria-label="Moins">−</button>
+        <div class="pval">${state.pers} ${state.pers > 1 ? "personnes" : "personne"}</div>
+        <button class="pbtn" id="persPlus" aria-label="Plus">+</button>
+      </div>
+      <div class="sec">Ingrédients</div>
+      <div>
+        ${r.ings.map((ing) => {
+          const f = fmtQty(ing, factor);
+          return `<div class="ing"><span>${esc(ing.n)}${f.note ? " — " + f.note : ""}</span><span class="q">${f.qty}</span></div>`;
+        }).join("")}
+      </div>
+      <div class="sec">Préparation</div>
+      <div>
+        ${r.et.map((e, i) => `
+          <div class="step${state.done.has(i) ? " done" : ""}" data-step="${i}">
+            <div class="snum">${state.done.has(i) ? "✓" : i + 1}</div>
+            <div>${esc(e)}</div>
+          </div>`).join("")}
+      </div>
+      ${r.perso ? '<button class="del" id="delRecipe">Supprimer cette recette</button>' : ""}
+      <p class="note">Calories et macros : estimations approximatives par portion, à titre indicatif.</p>
+    </div>
+  </div>`;
+}
+
+function renderForm() {
+  return `
+  <div class="sheet">
+    <div class="shdr">
+      <button class="back" id="closeForm">← Annuler</button>
+      <div style="flex:1;font-weight:800">Ajouter ma recette</div>
+    </div>
+    <div class="scont">
+      <div class="fld"><label>Nom de la recette *</label>
+        <input id="f-nom" placeholder="Ex. Salade de quinoa aux herbes"></div>
+      <div class="row">
+        <div class="fld"><label>Catégorie</label>
+          <select id="f-cat">
+            <option value="plat">Plat</option><option value="dessert">Dessert</option>
+            <option value="apero">Apéro</option><option value="boisson">Boisson</option>
+          </select></div>
+        <div class="fld"><label>Personnes (base)</label>
+          <input id="f-base" type="number" min="1" value="2"></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label>Temps total (min)</label>
+          <input id="f-temps" type="number" min="0"></div>
+        <div class="fld"><label>kcal / portion</label>
+          <input id="f-kcal" type="number" min="0"></div>
+      </div>
+      <div class="row" style="margin-bottom:14px">
+        <label class="cklb"><input type="checkbox" id="f-veg"> Végétarien</label>
+        <label class="cklb"><input type="checkbox" id="f-sl"> Sans lactose</label>
+      </div>
+      <div class="fld"><label>Ingrédients *</label>
+        <div id="f-ings">
+        ${state.formIngs.map((ing, i) => `
+          <div class="irow">
+            <input placeholder="Ingrédient" data-ing-n="${i}" value="${esc(ing.n)}">
+            <input placeholder="Qté" inputmode="decimal" data-ing-q="${i}" value="${esc(ing.q)}">
+            <select data-ing-u="${i}">
+              ${["g", "ml", "càs", "càc", "pièce"].map((u) => `<option${ing.u === u ? " selected" : ""}>${u}</option>`).join("")}
+            </select>
+          </div>`).join("")}
+        </div>
+        <button class="btn2" id="addIng">+ Ajouter un ingrédient</button>
+      </div>
+      <div class="fld"><label>Étapes * (une par ligne)</label>
+        <textarea id="f-etapes" placeholder="Préchauffer le four à 180 °C…&#10;Mélanger les ingrédients secs…"></textarea></div>
+      ${state.formErr ? `<div class="err">${esc(state.formErr)}</div>` : ""}
+      <button class="btn" id="saveRecipe">Enregistrer la recette</button>
+      <p class="note">✅ Enregistrement sur l'appareil (localStorage) : tes recettes et favoris sont conservés au rechargement.</p>
+    </div>
+  </div>`;
+}
+
+/* ============== ÉVÉNEMENTS ============== */
+function readFormIntoState() {
+  // conserve les valeurs saisies avant un re-render partiel (ajout d'ingrédient)
+  document.querySelectorAll("[data-ing-n]").forEach((el) => { state.formIngs[+el.dataset.ingN].n = el.value; });
+  document.querySelectorAll("[data-ing-q]").forEach((el) => { state.formIngs[+el.dataset.ingQ].q = el.value; });
+  document.querySelectorAll("[data-ing-u]").forEach((el) => { state.formIngs[+el.dataset.ingU].u = el.value; });
+  return {
+    nom: document.getElementById("f-nom").value,
+    cat: document.getElementById("f-cat").value,
+    base: document.getElementById("f-base").value,
+    temps: document.getElementById("f-temps").value,
+    kcal: document.getElementById("f-kcal").value,
+    veg: document.getElementById("f-veg").checked,
+    sl: document.getElementById("f-sl").checked,
+    etapes: document.getElementById("f-etapes").value,
+  };
+}
+
+let formSnapshot = null; // valeurs texte du formulaire entre re-renders
+
+function restoreForm() {
+  if (!formSnapshot) return;
+  document.getElementById("f-nom").value = formSnapshot.nom;
+  document.getElementById("f-cat").value = formSnapshot.cat;
+  document.getElementById("f-base").value = formSnapshot.base;
+  document.getElementById("f-temps").value = formSnapshot.temps;
+  document.getElementById("f-kcal").value = formSnapshot.kcal;
+  document.getElementById("f-veg").checked = formSnapshot.veg;
+  document.getElementById("f-sl").checked = formSnapshot.sl;
+  document.getElementById("f-etapes").value = formSnapshot.etapes;
+}
+
+function bind() {
+  const search = document.getElementById("search");
+  if (search) search.addEventListener("input", (e) => {
+    state.q = e.target.value;
+    // re-render de la liste seulement, sans perdre le focus
+    const pos = e.target.selectionStart;
+    render();
+    const s2 = document.getElementById("search");
+    s2.focus(); s2.setSelectionRange(pos, pos);
+  });
+
+  document.querySelectorAll("[data-filter]").forEach((el) =>
+    el.addEventListener("click", () => { state.filters[el.dataset.filter] = !state.filters[el.dataset.filter]; render(); }));
+
+  document.querySelectorAll("[data-tab]").forEach((el) =>
+    el.addEventListener("click", () => { state.tab = el.dataset.tab; render(); }));
+
+  document.querySelectorAll("[data-open]").forEach((el) =>
+    el.addEventListener("click", (e) => {
+      if (e.target.closest("[data-fav]")) return;
+      const r = allRecettes().find((x) => x.id === +el.dataset.open);
+      state.open = r; state.pers = r.base; state.done = new Set(); render();
+      document.querySelector(".sheet")?.scrollTo(0, 0);
+    }));
+
+  document.querySelectorAll("[data-fav]").forEach((el) =>
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const id = +el.dataset.fav;
+      state.favs.has(id) ? state.favs.delete(id) : state.favs.add(id);
+      saveFavs(); render();
+    }));
+
+  document.getElementById("fab")?.addEventListener("click", () => {
+    state.showForm = true; state.formIngs = [{ n: "", q: "", u: "g" }]; state.formErr = ""; formSnapshot = null; render();
+  });
+  document.getElementById("closeSheet")?.addEventListener("click", () => { state.open = null; render(); });
+  document.getElementById("closeForm")?.addEventListener("click", () => { state.showForm = false; render(); });
+
+  document.getElementById("persMinus")?.addEventListener("click", () => { state.pers = Math.max(1, state.pers - 1); render(); });
+  document.getElementById("persPlus")?.addEventListener("click", () => { state.pers = Math.min(12, state.pers + 1); render(); });
+
+  document.querySelectorAll("[data-step]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const i = +el.dataset.step;
+      state.done.has(i) ? state.done.delete(i) : state.done.add(i);
+      render();
+    }));
+
+  document.getElementById("delRecipe")?.addEventListener("click", () => {
+    if (!confirm("Supprimer définitivement cette recette ?")) return;
+    state.userRecettes = state.userRecettes.filter((r) => r.id !== state.open.id);
+    state.favs.delete(state.open.id);
+    saveUser(); saveFavs(); state.open = null; render();
+  });
+
+  document.getElementById("addIng")?.addEventListener("click", () => {
+    formSnapshot = readFormIntoState();
+    state.formIngs.push({ n: "", q: "", u: "g" });
+    render(); restoreForm();
+  });
+
+  document.getElementById("saveRecipe")?.addEventListener("click", () => {
+    const f = readFormIntoState();
+    const okIngs = state.formIngs.filter((i) => i.n.trim());
+    const okEt = f.etapes.split("\n").map((s) => s.trim()).filter(Boolean);
+    if (!f.nom.trim() || okIngs.length === 0 || okEt.length === 0) {
+      formSnapshot = f; state.formErr = "Il faut au minimum : un nom, un ingrédient et une étape.";
+      render(); restoreForm(); return;
+    }
+    const r = {
+      id: Date.now(), nom: f.nom.trim(), cat: f.cat, base: Math.max(1, Number(f.base) || 2),
+      temps: Number(f.temps) || 0, kcal: Number(f.kcal) || 0, mac: null, veg: f.veg, sl: f.sl, perso: true,
+      ings: okIngs.map((i) => ({
+        n: i.n.trim(),
+        q: i.q === "" ? null : Number(String(i.q).replace(",", ".")),
+        u: i.u === "pièce" ? "" : i.u,
+        e: i.u === "pièce",
+      })),
+      et: okEt,
+    };
+    state.userRecettes.push(r); saveUser();
+    state.showForm = false; state.tab = r.cat; state.formErr = ""; formSnapshot = null;
+    render();
+  });
+
+  if (state.showForm) restoreForm();
+}
+
+render();
+</script>
+</body>
+</html>
